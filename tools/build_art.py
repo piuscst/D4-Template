@@ -101,6 +101,8 @@ def make_materials():
         "m": pbr_material("Dark Steel", "#283137", metallic=0.25, roughness=0.65),
         "c": pbr_material("Coach Cream", "#e8c9a0", roughness=0.55),
         "g": pbr_material("Windows", "#455e70", roughness=0.28),
+        "b": pbr_material("Ice", "#5ec8ff", emission="#2f9bff", strength=1.0),
+        "v": pbr_material("Ghost Violet", "#b28cff", emission="#7a4dff", strength=1.0),
     })
 
 
@@ -248,6 +250,76 @@ def build_passenger(bm):
         ....
         """])
 
+def build_ghost(bm):
+    voxels(bm, ["""
+        .vv.
+        vvvv
+        vvvv
+        v..v
+        """, """
+        .vv.
+        vvvv
+        vvvv
+        vvvv
+        """, """
+        .vv.
+        vmvm
+        vvvv
+        .vv.
+        """, """
+        ....
+        .vv.
+        .vv.
+        ....
+        """])
+
+
+def build_double(bm):
+    voxels(bm, ["""
+        ....
+        .**.
+        .**.
+        ....
+        """, """
+        .**.
+        ****
+        ****
+        .**.
+        """, """
+        .**.
+        ****
+        ****
+        .**.
+        """, """
+        ....
+        .**.
+        .**.
+        ....
+        """])
+
+
+def build_slow(bm):  # hourglass
+    voxels(bm, ["""
+        .bb.
+        bbbb
+        bbbb
+        .bb.
+        """, """
+        ....
+        .bb.
+        .bb.
+        ....
+        """, """
+        ....
+        .bb.
+        .bb.
+        ....
+        """, """
+        .bb.
+        bbbb
+        bbbb
+        .bb.
+        """])
 
 PIECES = {  # the train kit; the game finds each mesh by these names
     "head": build_head,
@@ -259,7 +331,7 @@ TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one buil
     "floor": build_floor,
     "wall": build_wall,
 }
-PICKUPS = {"passenger": build_passenger}
+PICKUPS = {"passenger": build_passenger, "ghost": build_ghost, "double": build_double, "slow": build_slow}
 
 
 # --- Objects and layout ---------------------------------------------------------

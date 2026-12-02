@@ -11,13 +11,23 @@ const DIRECTIONS := {
 	"ui_left": Vector2i.LEFT,
 	"ui_right": Vector2i.RIGHT,
 }
+const MUSIC := "res://sfx/music.wav"
+const SOUNDS := {
+	"passenger": "res://sfx/passenger.wav",
+	"powerup": "res://sfx/powerup.wav",
+	"expire": "res://sfx/expire.wav",
+	"crash": "res://sfx/crash.wav",
+}
 
 var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
 var passenger := MeshInstance3D.new()
+var powerup_pickup := MeshInstance3D.new()
 var score_label := Label.new()
+var _players := {}
+var _music := AudioStreamPlayer.new()
 var _clock := 0.0
 
 
@@ -26,6 +36,10 @@ func _ready() -> void:
 	_build_stage()
 	passenger.mesh = meshes["passenger"]
 	add_child(passenger)
+	add_child(powerup_pickup)
+	_load_sounds()
+	_bind_sounds()
+	_load_music()
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	hud.add_child(score_label)
@@ -44,21 +58,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			session.turn(DIRECTIONS[action])
+			_start_music()
 			return
 
 
 func _process(delta: float) -> void:
 	if session.started and not session.crashed:
+		session.advance(delta)
 		_clock += delta
-		while _clock >= TICK_SECONDS and not session.crashed:
-			_clock -= TICK_SECONDS
+		while _clock >= TICK_SECONDS * session.tick_scale() and not session.crashed:
+			_clock -= TICK_SECONDS * session.tick_scale()
 			session.tick()
-			_draw_session()
+		_draw_session()
+	var target_pitch := 1.0 / session.tick_scale()
+	_music.pitch_scale = lerpf(_music.pitch_scale, target_pitch, 1 - exp(-6 * delta))
 	_follow(delta)
 
 
 func _restart() -> void:
 	session = Session.new(GRID)
+	_bind_sounds()
 	_clock = 0.0
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 	_draw_session()
@@ -82,7 +101,13 @@ func _draw_session() -> void:
 	passenger.visible = session.passenger_cell != Session.NO_PASSENGER
 	if passenger.visible:
 		passenger.position = _center(session.passenger_cell)
+	powerup_pickup.visible = session.powerup_kind != "" and session.powerup_kind in meshes
+	if powerup_pickup.visible:
+		powerup_pickup.mesh = meshes[session.powerup_kind]
+		powerup_pickup.position = _center(session.powerup_cell)
 	score_label.text = "Passengers: %d" % session.score
+	for entry in session.active:
+		score_label.text += "\n%s: %.1fs" % [entry.powerup.kind, entry.time]
 	if session.crashed:
 		score_label.text += "\nTrain stopped! Press Enter to restart."
 	elif not session.started:
@@ -106,6 +131,45 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
+
+
+func _load_sounds() -> void:
+	for sound_name in SOUNDS:
+		if not ResourceLoader.exists(SOUNDS[sound_name]):
+			push_warning("Missing %s; run deno task sfx and deno task import" % SOUNDS[sound_name])
+			continue
+		var player := AudioStreamPlayer.new()
+		player.stream = load(SOUNDS[sound_name])
+		add_child(player)
+		_players[sound_name] = player
+
+
+func _bind_sounds() -> void:
+	session.passenger_collected.connect(func(): _play("passenger"))
+	session.powerup_collected.connect(func(_kind): _play("powerup"))
+	session.powerup_expired.connect(func(_kind): _play("expire"))
+	session.train_crashed.connect(func(): _play("crash"))
+	session.train_crashed.connect(func(): _music.stop())
+
+
+func _play(sound_name: String) -> void:
+	if sound_name in _players:
+		_players[sound_name].play()
+
+
+func _load_music() -> void:
+	if not ResourceLoader.exists(MUSIC):
+		push_warning("Missing %s; run deno task sfx and deno task import" % MUSIC)
+		return
+	_music.stream = load(MUSIC)
+	_music.volume_db = 1.0  # keep it under the effects
+	_music.finished.connect(_music.play)  # loop
+	add_child(_music)
+
+
+func _start_music() -> void:
+	if _music.stream and not _music.playing:
+		_music.play()
 
 
 func _center(cell: Vector2i) -> Vector3:

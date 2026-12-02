@@ -17,6 +17,7 @@
     "build": "deno task import && deno run -A scripts/build.ts",
     "preview": "deno run -A jsr:@std/http@1/file-server dist",
     "ci": "deno check scripts && deno task boundary && deno task fmt:check && deno task lint && deno task import && deno task test && deno task build",
-    "doctor": "deno run -A scripts/doctor.ts"
+    "doctor": "deno run -A scripts/doctor.ts",
+    "sfx": "uv run --script tools/build_sfx.py"
   }
 }
