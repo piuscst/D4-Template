@@ -2,7 +2,7 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
+const GRID := Vector2i(24, 24)  # your call: bigger grids make the dragon feel finer
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
@@ -17,7 +17,9 @@ const SOUNDS := {
 	"powerup": "res://sfx/powerup.wav",
 	"expire": "res://sfx/expire.wav",
 	"crash": "res://sfx/crash.wav",
+	"double": "res://sfx/DOUBLEPOINTS.mp3"
 }
+const POWERUP_SOUNDS := {"double": "double", "ghost": "powerup", "slow": "powerup"}
 
 var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
@@ -146,7 +148,7 @@ func _load_sounds() -> void:
 
 func _bind_sounds() -> void:
 	session.passenger_collected.connect(func(): _play("passenger"))
-	session.powerup_collected.connect(func(_kind): _play("powerup"))
+	session.powerup_collected.connect(func(kind): _play(POWERUP_SOUNDS.get(kind, "powerup")))
 	session.powerup_expired.connect(func(_kind): _play("expire"))
 	session.train_crashed.connect(func(): _play("crash"))
 	session.train_crashed.connect(func(): _music.stop())

@@ -60,7 +60,6 @@ def mix(*tracks):
     length = max(len(t) for t in tracks)
     return [sum(t[i] for t in tracks if i < len(t)) for i in range(length)]
 
-
 def build_music():
     """A 3.2 second loop: a minor-key arpeggio over a bass line, one chord per 0.8 s.
     It ends on the chord that leads back into the start, so the loop seam is smooth."""
@@ -85,7 +84,7 @@ SOUNDS = {  # file name -> builder; a new sound is one builder and one line
     "powerup": build_powerup,
     "expire": build_expire,
     "crash": build_crash,
-    "music": build_music
+    "music": build_music,
 }
 
 
