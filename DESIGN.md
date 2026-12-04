@@ -33,7 +33,7 @@ already here from the starter; keep them accurate as you change things.
 
 ## Playtesting
 
-### Feedback draft for Yifei to confirm
+### Playtesting feedback
 
 > The passenger counter is a little confusing. With double points active, collecting
 > one passenger makes it increase by two. Showing the score and actual passenger
