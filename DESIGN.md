@@ -31,6 +31,20 @@ already here from the starter; keep them accurate as you change things.
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
 | passenger | a pickup that adds one carriage and one point | `Session.passenger_cell`, `Session.score` |
 
+## Playtesting
+
+### Feedback draft for Yifei to confirm
+
+> The passenger counter is a little confusing. With double points active, collecting
+> one passenger makes it increase by two. Showing the score and actual passenger
+> count separately would make it easier to understand.
+
+Change: The HUD now shows Score and Passengers separately. Score uses
+`Session.score`, while Passengers uses `Session.delivered`, so double points do not
+inflate the displayed passenger count.
+
+Check: `deno task ci` passes, including all 23 tests and the web build.
+
 ## Where things live
 
 _Where do the rules live, where does drawing happen, and how does an event get from
