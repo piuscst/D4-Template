@@ -107,7 +107,7 @@ func _draw_session() -> void:
 	if powerup_pickup.visible:
 		powerup_pickup.mesh = meshes[session.powerup_kind]
 		powerup_pickup.position = _center(session.powerup_cell)
-	score_label.text = "Passengers: %d" % session.score
+	score_label.text = "Score: %d\nPassengers: %d" % [session.score, session.delivered]
 	for entry in session.active:
 		score_label.text += "\n%s: %.1fs" % [entry.powerup.kind, entry.time]
 	if session.crashed:
