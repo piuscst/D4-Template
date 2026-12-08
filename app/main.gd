@@ -13,6 +13,7 @@ const DIRECTIONS := {
 }
 const MUSIC := "res://sfx/music.wav"
 const SOUNDS := {
+	"start": "res://sfx/start.wav",
 	"passenger": "res://sfx/passenger.wav",
 	"powerup": "res://sfx/powerup.wav",
 	"expire": "res://sfx/expire.wav",
@@ -28,13 +29,25 @@ var camera := Camera3D.new()
 var passenger := MeshInstance3D.new()
 var powerup_pickup := MeshInstance3D.new()
 var score_label := Label.new()
+var yard_picker := OptionButton.new()
+var _levels: Array[Level] = []
+var _yard_index := 0
+var _stage: Stage
 var _players := {}
 var _music := AudioStreamPlayer.new()
 var _clock := 0.0
 
 
 func _ready() -> void:
+	for path in Level.paths():
+		var level := Level.load_file(path)
+		if level.error.is_empty():
+			_levels.append(level)
+		else:
+			push_warning(level.error)
+	session = _new_session()
 	meshes = Stage.load_kit()
+	add_child(camera)
 	_build_stage()
 	passenger.mesh = meshes["passenger"]
 	add_child(passenger)
@@ -44,8 +57,16 @@ func _ready() -> void:
 	_load_music()
 	var hud := CanvasLayer.new()
 	add_child(hud)
+	hud.add_child(yard_picker)
+	yard_picker.position = Vector2(16, 12)
+	yard_picker.custom_minimum_size = Vector2(250, 36)
+	yard_picker.focus_mode = Control.FOCUS_NONE
+	for level in _levels:
+		yard_picker.add_item(level.title)
+	yard_picker.visible = not _levels.is_empty()
+	yard_picker.item_selected.connect(_select_yard)
 	hud.add_child(score_label)
-	score_label.position = Vector2(16, 12)
+	score_label.position = Vector2(16, 60)
 	score_label.add_theme_font_size_override("font_size", 24)
 	score_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	score_label.add_theme_constant_override("outline_size", 5)
@@ -78,17 +99,35 @@ func _process(delta: float) -> void:
 
 
 func _restart() -> void:
-	session = Session.new(GRID)
+	session = _new_session()
 	_bind_sounds()
+	_music.stop()
+	_music.pitch_scale = 1.0
+	for player in _players.values():
+		player.stop()
 	_clock = 0.0
-	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+	_build_stage()
 	_draw_session()
+
+
+func _new_session() -> Session:
+	if _levels.is_empty():
+		return Session.new(GRID)
+	var level := _levels[_yard_index]
+	return Session.new(level.board.size, 1, level)
+
+
+func _select_yard(index: int) -> void:
+	_yard_index = index
+	_restart()
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
-	add_child(camera)
+	if is_instance_valid(_stage):
+		_stage.free()
+	_stage = Stage.new(session.board.tiles, meshes)
+	add_child(_stage)
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 
 
@@ -147,6 +186,7 @@ func _load_sounds() -> void:
 
 
 func _bind_sounds() -> void:
+	session.train_started.connect(func(): _play("start"))
 	session.passenger_collected.connect(func(): _play("passenger"))
 	session.powerup_collected.connect(func(kind): _play(POWERUP_SOUNDS.get(kind, "powerup")))
 	session.powerup_expired.connect(func(_kind): _play("expire"))
