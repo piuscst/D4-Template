@@ -1,6 +1,18 @@
 extends "res://tests/test_case.gd"
 
 
+func test_start_signal_plays_once_per_run() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var starts: Array[int] = []
+	session.train_started.connect(func(): starts.append(1))
+	session.turn(Vector2i.RIGHT)
+	session.turn(Vector2i.UP)
+	assert_eq(starts.size(), 1)
+	session.crashed = true
+	session.turn(Vector2i.DOWN)
+	assert_eq(starts.size(), 1)
+
+
 func test_movement_waits_for_first_direction() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	session.tick()
