@@ -39,6 +39,10 @@ def tone(start, end, seconds, shape="square", volume=0.4):
     return samples
 
 
+def build_start():
+    return tone(440, 440, 0.18, "sine", 0.3) + tone(660, 660, 0.28, "sine", 0.3)
+
+
 def build_passenger():
     return tone(520, 880, 0.12, "square", 0.3)
 
@@ -80,6 +84,7 @@ def build_music():
 
 
 SOUNDS = {  # file name -> builder; a new sound is one builder and one line
+    "start": build_start,
     "passenger": build_passenger,
     "powerup": build_powerup,
     "expire": build_expire,
