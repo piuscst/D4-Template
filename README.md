@@ -1,8 +1,20 @@
-# D4 dev starter (proof of concept)
+# Train Yard
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+Drive a small train, collect passengers, and try to keep the growing train clear of
+walls and its own carriages. Choose Open Yard, Split Yard, or Freight Yard from the
+list at the top left. Arrow keys start and steer. After a crash, Enter restarts
+the same yard. Changing yards resets the run.
+
+[Play the game](https://piuscst.github.io/D4-Template/)
+
+Our two menu items are text-file levels and scripted sound effects. The maps and
+their legend are in `levels/`. Tests load every map and check the train start and
+floor connections. The sound script is `tools/build_sfx.py`, and the game's core
+signals trigger the effects. There are also ghost, double points, and slow
+powerups. Score and passenger count are shown separately.
+
+The project uses the course's Godot and Blender starter. The original tool
+instructions are below.
 
 | You want to | Run | What happens |
 | --- | --- | --- |
