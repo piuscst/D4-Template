@@ -8,6 +8,7 @@ signal passenger_collected
 signal powerup_collected(kind: String)
 signal powerup_expired(kind: String)
 signal train_crashed
+signal train_started
 
 const Registry := preload("res://core/powerup_registry.gd")
 
@@ -27,9 +28,13 @@ var crashed := false
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(grid_size: Vector2i, passenger_seed := 1) -> void:
-	board = Board.bordered(grid_size)
-	dragon = Dragon.new(grid_size)
+func _init(grid_size: Vector2i, passenger_seed := 1, level: Level = null) -> void:
+	board = Board.bordered(grid_size) if level == null else level.board
+	dragon = Dragon.new(board.size)
+	if level != null:
+		var offset := level.start - dragon.body[0]
+		for i in dragon.body.size():
+			dragon.body[i] += offset
 	_rng.seed = passenger_seed
 	_place_passenger()
 
@@ -37,6 +42,8 @@ func _init(grid_size: Vector2i, passenger_seed := 1) -> void:
 func turn(direction: Vector2i) -> void:
 	if crashed:
 		return
+	if not started:
+		train_started.emit()
 	started = true
 	dragon.turn(direction)
 
